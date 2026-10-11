@@ -1,0 +1,13 @@
+diff --git as/protomainmenu_frame1.as.orig as/protomainmenu_frame1.as
+index 453dc3d..9e81589 100644
+--- as/protomainmenu_frame1.as.orig
++++ as/protomainmenu_frame1.as
+@@ -33,6 +33,8 @@ function Initialize01()
+       mcMenu._visible = false;
+       _global.gStorage.SetData("mcOverlay.startFrame","MAIN_INTRO");
+       _global.gStorage.RemoveData("VISITED_START");
++      flash.external.ExternalInterface.call("AccSpeak",_global.gLoc.Loc("$MAIN_MENU"),true);
++      _global.gAccQueueNext = true;
+    }
+    else
+    {

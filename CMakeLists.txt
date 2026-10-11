@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.20)
+project(PrototypeAccess CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(PRISM_DIR "$ENV{USERPROFILE}/tools/prism" CACHE PATH "Prism source tree")
+set(PRISM_BUILD "${PRISM_DIR}/build32" CACHE PATH "Prism 32-bit build tree")
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+add_library(PrototypeAccess SHARED src/main.cpp src/hud.cpp src/nav.cpp)
+target_link_libraries(PrototypeAccess PRIVATE winmm)
+target_compile_definitions(PrototypeAccess PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+set_target_properties(PrototypeAccess PROPERTIES SUFFIX ".asi")
+target_include_directories(PrototypeAccess PRIVATE "${PRISM_DIR}/include" "${PRISM_BUILD}/generated/include")
+target_link_libraries(PrototypeAccess PRIVATE "${PRISM_BUILD}/Release/prism.lib")

@@ -1,0 +1,173 @@
+diff --git as/focusmanager.as.orig as/focusmanager.as
+index 5ed4ad8..47aa9e2 100644
+--- as/focusmanager.as.orig
++++ as/focusmanager.as
+@@ -7,6 +7,152 @@ class focusmanager
+    static var DIR_LEFT = 2;
+    static var DIR_RIGHT = 3;
+    static var mIsOnMouseSelect = false;
++   var mAccLastItem = null;
++   var mAccLastText = "";
++   function AccCollect(o, out, depth)
++   {
++      if(depth > 8)
++      {
++         return undefined;
++      }
++      for(var k in o)
++      {
++         var c = o[k];
++         if(c instanceof TextField)
++         {
++            if(c._parent == o && c._visible && c.text != undefined && c.text != "" && c.text != "LABEL")
++            {
++               var p = {x:c._x,y:c._y};
++               o.localToGlobal(p);
++               out.push({t:c.text,x:p.x,y:p.y});
++            }
++         }
++         else if(c instanceof MovieClip)
++         {
++            if(c._parent == o && c._visible)
++            {
++               this.AccCollect(c,out,depth + 1);
++            }
++         }
++      }
++   }
++   function AccGetText(mc)
++   {
++      var items = new Array();
++      this.AccCollect(mc,items,0);
++      items.sort(function(a, b)
++      {
++         if(Math.abs(a.y - b.y) > 4)
++         {
++            return a.y >= b.y ? 1 : -1;
++         }
++         return a.x >= b.x ? (a.x != b.x ? 1 : 0) : -1;
++      });
++      var parts = new Array();
++      var i = 0;
++      while(i < items.length)
++      {
++         var s = items[i].t;
++         if(s.charAt(0) == "[" && s.charAt(s.length - 1) == "]")
++         {
++            s = s.substr(1,s.length - 2);
++         }
++         if(s.charAt(0) == "$")
++         {
++            // raw text key; the renderer translates it on screen, so translate it here too
++            s = _global.gLoc.Loc(s);
++         }
++         var dup = false;
++         var j = 0;
++         while(j < parts.length)
++         {
++            if(parts[j] == s)
++            {
++               dup = true;
++            }
++            j = j + 1;
++         }
++         if(!dup)
++         {
++            parts.push(s);
++         }
++         i = i + 1;
++      }
++      return parts.join(", ");
++   }
++   function AccAnnounce(force)
++   {
++      // Widgets update their text a frame after highlighting, so read it on the next frame.
++      var fm = this;
++      var timer = _level0.accTimer;
++      if(timer == undefined)
++      {
++         timer = _level0.createEmptyMovieClip("accTimer",_level0.getNextHighestDepth());
++      }
++      timer.force = timer.force || force;
++      timer.onEnterFrame = function()
++      {
++         this.onEnterFrame = null;
++         var f = this.force;
++         this.force = false;
++         fm.AccAnnounceNow(f);
++      };
++   }
++   function AccAnnounceNow(force)
++   {
++      var item = this.GetTopSelectedItem();
++      if(item == undefined || item == null)
++      {
++         return undefined;
++      }
++      var source = item;
++      var key = item;
++      if(typeof item.GetCurSelectedItem == "function" && item.GetCurSelectedItem() != undefined)
++      {
++         // protolist: speak the highlighted row, not the whole list
++         source = item.GetCurSelectedItem();
++         key = String(item) + "#" + item.GetCurSelectedIndex();
++      }
++      var text = this.AccGetText(source);
++      if(item.IsEnabled != undefined && !item.IsEnabled())
++      {
++         text = text + ", unavailable";
++      }
++      if(!force && key == this.mAccLastItem && text == this.mAccLastText)
++      {
++         return undefined;
++      }
++      this.mAccLastItem = key;
++      this.mAccLastText = text;
++      if(text != "")
++      {
++         flash.external.ExternalInterface.call("AccSpeak",text,!_global.gAccQueueNext);
++      }
++      _global.gAccQueueNext = false;
++   }
++   function GetTopSelectedItem()
++   {
++      if(this.mScreenGroups.length == 0)
++      {
++         return null;
++      }
++      var top = this.mScreenGroups.length - 1;
++      var g = 0;
++      while(g < this.mScreenGroups.length)
++      {
++         if(this.mScreenGroups[g].mPriority >= this.mScreenGroups[top].mPriority)
++         {
++            top = g;
++         }
++         g = g + 1;
++      }
++      var sel = this.mScreenGroups[top].mCurSelected;
++      if(sel < 0)
++      {
++         return null;
++      }
++      return this.mScreenGroups[top].mItems[sel].mItem;
++   }
+    function focusmanager()
+    {
+       this.mScreenGroups = new Array();
+@@ -121,6 +267,7 @@ class focusmanager
+          }
+       }
+       this.mScreenGroups[_loc3_].mCallbacks[_loc7_](controlID,sID,_loc7_);
++      this.AccAnnounce(false);
+    }
+    function OnMouseSelect(mcItem)
+    {
+@@ -269,6 +416,7 @@ class focusmanager
+       this.mScreenGroups[_loc2_].mItems[_loc3_].mItem.OnUnhighlight();
+       this.mScreenGroups[_loc2_].mCurSelected = _loc3_ = nIndex;
+       this.mScreenGroups[_loc2_].mItems[_loc3_].mItem.OnHighlight();
++      this.AccAnnounce(false);
+       return true;
+    }
+    function SetMouseSelectedByIndex(nIndex, nGroup)

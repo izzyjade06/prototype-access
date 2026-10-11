@@ -1,0 +1,13 @@
+diff --git as/pauseoverlay_frame1.as.orig as/pauseoverlay_frame1.as
+index 5c2155a..903cf6b 100644
+--- as/pauseoverlay_frame1.as.orig
++++ as/pauseoverlay_frame1.as
+@@ -253,6 +253,8 @@ function Initialize02()
+    var _loc2_;
+    if(_global.gStorage.GetData("inPauseMenu"))
+    {
++      flash.external.ExternalInterface.call("AccSpeak",_global.gLoc.Loc("$PAUSE_GAME"),true);
++      _global.gAccQueueNext = true;
+       _loc2_ = 0;
+       while(_loc2_ < mButtons.length)
+       {

@@ -1,0 +1,22 @@
+diff --git as/newpopup_frame1.as.orig as/newpopup_frame1.as
+index ddae8b0..97d686b 100644
+--- as/newpopup_frame1.as.orig
++++ as/newpopup_frame1.as
+@@ -40,6 +40,17 @@ function Initialize01()
+    }
+    var textwidth = mcMessageTxt.mcMessageWrapper.txt.textWidth;
+    mcMessageTxt.mcMessageWrapper._x = - (textwidth / 2 - mcMessageTxt.mcMessageWrapper._width / 2);
++   var accText = mTitleString;
++   if(accText.charAt(0) == "$")
++   {
++      accText = _global.gLoc.Loc(accText);
++   }
++   if(msg != undefined && msg != "")
++   {
++      accText = accText + ". " + _global.gLoc.Loc(msg);
++   }
++   flash.external.ExternalInterface.call("AccSpeak",accText,true);
++   _global.gAccQueueNext = true;
+    _global.managers.focus.SetSelectedByIndex(0);
+ }
+ function Initialize02()

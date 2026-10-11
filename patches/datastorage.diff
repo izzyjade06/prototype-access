@@ -1,0 +1,24 @@
+diff --git as/datastorage.as.orig as/datastorage.as
+index e81e00e..bba83b6 100644
+--- as/datastorage.as.orig
++++ as/datastorage.as
+@@ -8,6 +8,19 @@ class datastorage
+    function SetData(varName, newData)
+    {
+       this.mData[varName] = newData;
++      if(varName == "mcFrame.setLabel" && newData != undefined && newData != null && newData != "")
++      {
++         var title = newData;
++         if(title.charAt(0) == "$")
++         {
++            title = _global.gLoc.Loc(title);
++         }
++         if(title != undefined && title != "")
++         {
++            flash.external.ExternalInterface.call("AccSpeak",title,true);
++            _global.gAccQueueNext = true;
++         }
++      }
+    }
+    function GetData(varName)
+    {

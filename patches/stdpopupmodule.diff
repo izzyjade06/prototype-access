@@ -1,0 +1,35 @@
+diff --git as/stdpopupmodule.as.orig as/stdpopupmodule.as
+index fb6fb80..c4bb8b0 100644
+--- as/stdpopupmodule.as.orig
++++ as/stdpopupmodule.as
+@@ -9,6 +9,30 @@ class stdpopupmodule
+    }
+    function Show(title, body, priority, btn0Label, btn0Callback, btn1Label, btn1Callback, btn2Label, btn2Callback, btn3Label, btn3Callback, extraParams)
+    {
++      var accParts = new Array();
++      var accSrc = [title,body];
++      var accI = 0;
++      while(accI < accSrc.length)
++      {
++         var accS = accSrc[accI];
++         if(accS != undefined && accS != null && accS != "")
++         {
++            if(accS.charAt(0) == "$")
++            {
++               accS = _global.gLoc.Loc(accS);
++            }
++            if(accS != undefined && accS != "")
++            {
++               accParts.push(accS);
++            }
++         }
++         accI = accI + 1;
++      }
++      if(accParts.length > 0)
++      {
++         flash.external.ExternalInterface.call("AccSpeak",accParts.join(". "),true);
++         _global.gAccQueueNext = true;
++      }
+       var _loc3_ = this.CreateLayout(title,body,priority,btn0Label,btn0Callback,btn1Label,btn1Callback,btn2Label,btn2Callback,btn3Label,btn3Callback,extraParams);
+       var _loc4_ = _global.managers.overlay.PushOverlay(_global.STDPOPUP,stdpopupmodule.relay,true,priority);
+       _loc3_.mOverlay = _loc4_;

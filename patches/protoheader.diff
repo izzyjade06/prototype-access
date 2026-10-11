@@ -1,0 +1,29 @@
+diff --git as/protoheader.as.orig as/protoheader.as
+index 863d396..3b31231 100644
+--- as/protoheader.as.orig
++++ as/protoheader.as
+@@ -29,6 +29,16 @@ class protoheader extends MovieClip
+       this.InitializeMouseHandlers();
+       this.InitializePlatform();
+       this.UpdateLabels();
++      this.AccSpeakTab(false);
++   }
++   function AccSpeakTab(interrupt)
++   {
++      var s = _global.gLoc.Loc(this.GetCategoryString(this.mCurSelected));
++      if(s != undefined && s != "" && this.mCategories.length > 1)
++      {
++         flash.external.ExternalInterface.call("AccSpeak",s + " tab, " + (this.mCurSelected + 1) + " of " + this.mCategories.length,interrupt);
++         _global.gAccQueueNext = true;
++      }
+    }
+    function UpdateLabels()
+    {
+@@ -137,6 +147,7 @@ class protoheader extends MovieClip
+       this.mPrevSelected = prevSelectedOverride == undefined ? this.mCurSelected : prevSelectedOverride;
+       this.mCurSelected = index;
+       this.UpdateLabels();
++      this.AccSpeakTab(true);
+       if(this.mCategoryChangedCallback)
+       {
+          this.mCategoryChangedCallback(null,"A",null);

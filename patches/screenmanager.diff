@@ -1,0 +1,17 @@
+diff --git as/screenmanager.as.orig as/screenmanager.as
+index 7db9f37..c517c6d 100644
+--- as/screenmanager.as.orig
++++ as/screenmanager.as
+@@ -23,6 +23,12 @@ class screenmanager
+    }
+    function PushScreen(strScreenId)
+    {
++      if(_global.gStorage.GetData("inPauseMenu") && _global.managers.focus.mAccLastText != undefined && _global.managers.focus.mAccLastText != "")
++      {
++         // pause sub-screens have no frame title; the chosen button names the screen
++         flash.external.ExternalInterface.call("AccSpeak",_global.managers.focus.mAccLastText,true);
++         _global.gAccQueueNext = true;
++      }
+       this.LoadScreen(strScreenId,true);
+       _global.managers.sound.ScreenPushed();
+    }
