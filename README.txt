@@ -48,8 +48,10 @@ Status
 
 Building
 - This repository holds only our own code and patches, no game files. The narrated menu files are
-  built from your own copy of the game: tools/build-gfx.ps1 applies the patches in patches/ to the
-  game's menu scripts. The plugin builds with CMakeLists.txt (32-bit).
+  built from your own copy of the game: extract the stock .gfx menu files from art.rcf, export their
+  ActionScript with JPEXS Free Flash Decompiler (ffdec), apply the patches in patches/ to those
+  scripts, then tools/build-gfx.ps1 repacks them with ffdec and copies them into the game.
+  The plugin builds with CMakeLists.txt (32-bit).
 
 Credits
 - Prism (speech) and Prototype Fix (the ASI loader this needs) belong to their authors.
