@@ -41,3 +41,21 @@ Linux / Steam Deck (Proton): set this Steam launch option so Proton can find the
 WINEDLLPATH="$STEAM_COMPAT_INSTALL_PATH/wine" %command%
 
 Uninstall: delete the files listed above. The originals inside the game's archives are untouched.
+
+Status
+- Work in progress. The menus and the hotkeys above work; more is planned. Reports are welcome as
+  GitHub issues.
+
+Building
+- This repository holds only our own code and patches, no game files. The narrated menu files are
+  built from your own copy of the game: tools/build-gfx.ps1 applies the patches in patches/ to the
+  game's menu scripts. The plugin builds with CMakeLists.txt (32-bit).
+
+Credits
+- Prism (speech) and Prototype Fix (the ASI loader this needs) belong to their authors.
+- This mod was written primarily by Claude Code (Anthropic's AI coding tool), directed and tested by
+  izzyjade06.
+
+License
+- MIT, see LICENSE. The patches only add lines to the game's menu scripts; the game's own files stay
+  the property of their owners.
